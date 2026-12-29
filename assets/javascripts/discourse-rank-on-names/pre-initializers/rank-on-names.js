@@ -134,48 +134,25 @@ export default {
         }
       };
 
-      api.modifyClass("model:user", {
-        pluginId: PLUGIN_ID,
-
-        init() {
-          this._super(...arguments);
-          this.addObserver("rank_prefix", this, this.rankOnNamesSyncCache);
-          this.addObserver("usernameLower", this, this.rankOnNamesSyncCache);
-          this.rankOnNamesSyncCache();
-        },
-
-        willDestroy() {
-          this.removeObserver("rank_prefix", this, this.rankOnNamesSyncCache);
-          this.removeObserver("usernameLower", this, this.rankOnNamesSyncCache);
-          this._super(...arguments);
-        },
-
-        rankOnNamesSyncCache() {
-          log("user sync", this?.username);
+      api.addModelCallback("user", "init", function () {
+        const sync = () => {
+          log("user sync", this.username);
           syncFromUserRecord(this);
-        },
+        };
+
+        this.addObserver(RANK_PREFIX_KEY, sync);
+        sync();
       });
 
-      api.modifyClass("model:post", {
-        pluginId: PLUGIN_ID,
-
-        init() {
-          this._super(...arguments);
-          this.addObserver("rank_prefix", this, this.rankOnNamesSyncCache);
-          this.addObserver("username", this, this.rankOnNamesSyncCache);
-          this.rankOnNamesSyncCache();
-        },
-
-        willDestroy() {
-          this.removeObserver("rank_prefix", this, this.rankOnNamesSyncCache);
-          this.removeObserver("username", this, this.rankOnNamesSyncCache);
-          this._super(...arguments);
-        },
-
-        rankOnNamesSyncCache() {
-          log("post sync", this?.username);
+      api.addModelCallback("post", "init", function () {
+        const sync = () => {
+          log("post sync", this.username);
           rememberPrefix(this.username, this[RANK_PREFIX_KEY]);
-        },
+        };
+
+        this.addObserver(RANK_PREFIX_KEY, sync);
+        this.addObserver("username", sync);
+        sync();
       });
 
       api.formatUsername((username) => {

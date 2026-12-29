@@ -18,5 +18,6 @@ en:
       prefix_placeholder: "e.g. Sgt"
       position_placeholder: "Auto"
       empty: "No prefix mappings configured yet."
+      disabled_message: "Rank on Names is disabled. Enable it in the plugin settings to manage prefixes."
       errors:
         missing_required_fields: "Group name and prefix are required."
