@@ -50,6 +50,9 @@ module ::DiscourseRankOnNames
   module_function :log
 
   def clear_cache!
+    # Asset builds boot with SKIP_DB_AND_REDIS=1, where Discourse.cache is a MemoryStore without #keys
+    return if GlobalSetting.skip_redis?
+
     log("clear_cache requested")
     keys = Discourse.cache.keys("#{CACHE_NAMESPACE}:*")
     keys << prefix_list_cache_key unless keys.include?(prefix_list_cache_key)
